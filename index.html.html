@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Siber Güvenlik Yol Haritası</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060a0f;
+    --panel: #0b1118;
+    --border: #1a2d1a;
+    --green: #00ff41;
+    --green-dim: #00cc33;
+    --green-dark: #003d10;
+    --green-glow: rgba(0,255,65,0.15);
+    --amber: #ffb300;
+    --red: #ff3c3c;
+    --cyan: #00e5ff;
+    --text: #c8d8c8;
+    --text-dim: #5a7a5a;
+    --phase1: #00ff41;
+    --phase2: #00e5ff;
+    --phase3: #ffb300;
+    --phase4: #ff6b35;
+    --phase5: #ff3c3c;
+    --phase6: #b388ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SCANLINE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.07) 2px,
+      rgba(0,0,0,0.07) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* GRID BG */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 60px 0 50px;
+    position: relative;
+  }
+
+  .terminal-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--green-dim);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0.7;
+  }
+
+  header h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 700;
+    color: var(--green);
+    text-shadow: 0 0 30px rgba(0,255,65,0.5), 0 0 60px rgba(0,255,65,0.2);
+    letter-spacing: 2px;
+    line-height: 1.1;
+  }
+
+  header h1 span {
+    color: var(--cyan);
+    text-shadow: 0 0 30px rgba(0,229,255,0.5);
+  }
+
+  .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-top: 16px;
+    letter-spacing: 2px;
+  }
+
+  .subtitle em {
+    color: var(--amber);
+    font-style: normal;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    margin: 30px auto;
+    max-width: 400px;
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  /* OVERVIEW BOX */
+  .overview {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    padding: 24px 28px;
+    margin-bottom: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .overview::before {
+    content: '> SYSTEM_INFO';
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--green-dim);
+    position: absolute;
+    top: 10px; right: 16px;
+    opacity: 0.5;
+  }
+
+  .overview h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    color: var(--green);
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  .overview p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    flex: 1;
+    min-width: 120px;
+    background: rgba(0,255,65,0.05);
+    border: 1px solid var(--green-dark);
+    padding: 12px 16px;
+    text-align: center;
+  }
+
+  .stat .num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 24px;
+    color: var(--green);
+    display: block;
+  }
+
+  .stat .lbl {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* PHASE SECTION */
+  .phase {
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .phase-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border: 1px solid;
+    letter-spacing: 2px;
+  }
+
+  .phase-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .phase-duration {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+
+  /* Color per phase */
+  .phase-1 .phase-num { color: var(--phase1); border-color: var(--phase1); }
+  .phase-1 .phase-title { color: var(--phase1); text-shadow: 0 0 20px rgba(0,255,65,0.3); }
+  .phase-2 .phase-num { color: var(--phase2); border-color: var(--phase2); }
+  .phase-2 .phase-title { color: var(--phase2); text-shadow: 0 0 20px rgba(0,229,255,0.3); }
+  .phase-3 .phase-num { color: var(--phase3); border-color: var(--phase3); }
+  .phase-3 .phase-title { color: var(--phase3); text-shadow: 0 0 20px rgba(255,179,0,0.3); }
+  .phase-4 .phase-num { color: var(--phase4); border-color: var(--phase4); }
+  .phase-4 .phase-title { color: var(--phase4); text-shadow: 0 0 20px rgba(255,107,53,0.3); }
+  .phase-5 .phase-num { color: var(--phase5); border-color: var(--phase5); }
+  .phase-5 .phase-title { color: var(--phase5); text-shadow: 0 0 20px rgba(255,60,60,0.3); }
+  .phase-6 .phase-num { color: var(--phase6); border-color: var(--phase6); }
+  .phase-6 .phase-title { color: var(--phase6); text-shadow: 0 0 20px rgba(179,136,255,0.3); }
+
+  /* TOPICS GRID */
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .topic-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 20px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .topic-card:hover {
+    border-color: var(--green-dim);
+  }
+
+  .topic-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+  }
+
+  .phase-1 .topic-card::before { background: var(--phase1); }
+  .phase-2 .topic-card::before { background: var(--phase2); }
+  .phase-3 .topic-card::before { background: var(--phase3); }
+  .phase-4 .topic-card::before { background: var(--phase4); }
+  .phase-5 .topic-card::before { background: var(--phase5); }
+  .phase-6 .topic-card::before { background: var(--phase6); }
+
+  .topic-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #e0ece0;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topic-icon {
+    font-size: 14px;
+    opacity: 0.8;
+  }
+
+  .topic-items {
+    list-style: none;
+  }
+
+  .topic-items li {
+    font-size: 13px;
+    color: var(--text-dim);
+    padding: 3px 0;
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .topic-items li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    font-size: 10px;
+  }
+
+  .phase-1 .topic-items li::before { color: var(--phase1); }
+  .phase-2 .topic-items li::before { color: var(--phase2); }
+  .phase-3 .topic-items li::before { color: var(--phase3); }
+  .phase-4 .topic-items li::before { color: var(--phase4); }
+  .phase-5 .topic-items li::before { color: var(--phase5); }
+  .phase-6 .topic-items li::before { color: var(--phase6); }
+
+  /* RESOURCES */
+  .resources-bar {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-top: none;
+  }
+
+  .resources-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .resource-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    background: rgba(0,255,65,0.07);
+    border: 1px solid rgba(0,255,65,0.2);
+    color: var(--green-dim);
+    letter-spacing: 1px;
+  }
+
+  .tag.platform { border-color: rgba(0,229,255,0.2); color: var(--cyan); background: rgba(0,229,255,0.05); }
+  .tag.cert { border-color: rgba(255,179,0,0.2); color: var(--amber); background: rgba(255,179,0,0.05); }
+
+  /* MILESTONES */
+  .milestone {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    margin-top: 12px;
+  }
+
+  .milestone-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .milestone-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .milestone-text strong {
+    color: var(--green);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* TIPS */
+  .tips-section {
+    margin-top: 60px;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--amber);
+    padding: 28px;
+    background: var(--panel);
+  }
+
+  .tips-section h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px;
+    color: var(--amber);
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+  }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .tip {
+    padding: 14px;
+    background: rgba(255,179,0,0.05);
+    border: 1px solid rgba(255,179,0,0.15);
+  }
+
+  .tip-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--amber);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .tip p {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 30px;
+    border-top: 1px solid var(--border);
+  }
+
+  footer p {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  .blink {
+    animation: blink 1.2s step-end infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  /* WARNING BOX */
+  .warning-box {
+    border: 1px solid rgba(255,60,60,0.3);
+    background: rgba(255,60,60,0.05);
+    padding: 14px 18px;
+    margin-bottom: 30px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .warning-box .icon { font-size: 16px; flex-shrink: 0; }
+  .warning-box p { font-size: 12px; color: rgba(255,60,60,0.8); line-height: 1.7; font-family: 'Share Tech Mono', monospace; }
+
+  /* TIMELINE BAR */
+  .timeline-bar {
+    display: flex;
+    margin-bottom: 48px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .tl-item {
+    flex: 1;
+    padding: 10px 6px;
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: #000;
+    font-weight: 700;
+  }
+
+  @media (max-width: 600px) {
+    .stats-row { flex-direction: column; }
+    .topics-grid { grid-template-columns: 1fr; }
+    .phase-header { flex-wrap: wrap; }
+    .phase-duration { margin-left: 0; }
+  }
+
+  @media print {
+    body::before, body::after { display: none; }
+    .phase { page-break-inside: avoid; }
+    header { padding: 20px 0 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="terminal-label">// ROADMAP v2.0 — INITIALIZED</div>
+    <h1>SİBER GÜVENLİK<br><span>YOL HARİTASI</span></h1>
+    <div class="subtitle">Sıfırdan <em>İleri Seviye</em>'ye — İki Kişilik Çalışma Planı</div>
+    <div class="divider"></div>
+  </header>
+
+  <!-- WARNING -->
+  <div class="warning-box">
+    <span class="icon">⚠</span>
+    <p>Bu rehber yalnızca yasal ve etik amaçlarla kullanım içindir. Öğrendiklerinizi asla izinsiz sistemlere karşı uygulamayın. Her zaman kendi kurduğunuz lab ortamlarında veya izin verilen platformlarda çalışın (HackTheBox, TryHackMe, DVWA vb.).</p>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="overview">
+    <h2>// GENEL BAKIŞ</h2>
+    <p>Bu plan, sıfır bilgiden başlayan iki kişilik bir ekip için hazırlanmıştır. Teorik bilgi, pratik uygulama ve gerçek dünya deneyimi dengeli şekilde ele alınmıştır. Her aşama sırasıyla tamamlanmalıdır — temeli atlamadan ileri geçmeyin.</p>
+    <div class="stats-row">
+      <div class="stat"><span class="num">6</span><span class="lbl">Aşama</span></div>
+      <div class="stat"><span class="num">18-24</span><span class="lbl">Ay (tahmini)</span></div>
+      <div class="stat"><span class="num">2-4</span><span class="lbl">Saat/Gün</span></div>
+      <div class="stat"><span class="num">∞</span><span class="lbl">Pratik Lab</span></div>
+    </div>
+  </div>
+
+  <!-- TIMELINE BAR -->
+  <div class="timeline-bar">
+    <div class="tl-item" style="background:var(--phase1)">TEMEL<br>1-3 Ay</div>
+    <div class="tl-item" style="background:var(--phase2)">AĞ<br>3-5 Ay</div>
+    <div class="tl-item" style="background:var(--phase3)">SİSTEM<br>5-8 Ay</div>
+    <div class="tl-item" style="background:var(--phase4)">SALDIRI<br>8-13 Ay</div>
+    <div class="tl-item" style="background:var(--phase5)">İLERİ<br>13-20 Ay</div>
+    <div class="tl-item" style="background:var(--phase6)">UZMANLIK<br>20+ Ay</div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase phase-1">
+    <div class="phase-header">
+      <span class="phase-num">FAZE_01</span>
+      <span class="phase-title">TEMEL BİLGİSAYAR BİLİMİ</span>
+      <span class="phase-duration">≈ 1–3 AY</span>
+    </div>
+
+    <div class="topics-grid">
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🖥</span> İşletim Sistemleri</div>
+        <ul class="topic-items">
+          <li>Linux kurulumu (Ubuntu/Kali dual-boot veya VM)</li>
+          <li>Terminal komutları: ls, cd, grep, find, chmod, ps, top</li>
+          <li>Dosya sistemi hiyerarşisi ve izin yapısı</li>
+          <li>Kullanıcı & grup yönetimi</li>
+          <li>Servis ve process yönetimi (systemctl)</li>
+          <li>Windows yapısı: Registry, Event Log, Task Manager</li>
+          <li>Bash scripting temelleri</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">💻</span> Programlama Temelleri</div>
+        <ul class="topic-items">
+          <li>Python: değişkenler, döngüler, fonksiyonlar, sınıflar</li>
+          <li>Python ile dosya okuma/yazma, HTTP istekleri</li>
+          <li>Basit Python script yazımı (port scanner, file renamer)</li>
+          <li>HTML & JavaScript temelleri (web saldırıları için)</li>
+          <li>Regex (düzenli ifadeler) kullanımı</li>
+          <li>Git & GitHub kullanımı</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🧮</span> BT Temelleri</div>
+        <ul class="topic-items">
+          <li>Binary, hexadecimal, ASCII dönüşümleri</li>
+          <li>Boolean mantığı ve bitwise operatörler</li>
+          <li>Şifreleme kavramları: simetrik, asimetrik, hash</li>
+          <li>Sanal makine kurulumu (VirtualBox / VMware)</li>
+          <li>Lab ortamı hazırlama</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="resources-bar">
+      <div class="resources-label">// Kaynaklar & Platformlar</div>
+      <div class="resource-tags">
+        <span class="tag">The Linux Command Line (kitap)</span>
+        <span class="tag">Automate the Boring Stuff (Python)</span>
+        <span class="tag platform">TryHackMe — Pre-Security Path</span>
+        <span class="tag platform">OverTheWire: Bandit</span>
+        <span class="tag cert">CompTIA IT Fundamentals+ (isteğe bağlı)</span>
+      </div>
+    </div>
+
+    <div class="milestone">
+      <span class="milestone-icon">🏁</span>
+      <div class="milestone-text">
+        <strong>Aşama 1 Kilometre Taşı</strong>
+        Linux'ta rahatça gezinebiliyorsunuz, basit Python scriptleri yazabiliyorsunuz, VM ortamınız hazır ve TryHackMe'de Pre-Security Path'in tamamını bitirdiniz.
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase phase-2">
+    <div class="phase-header">
+      <span class="phase-num">FAZE_02</span>
+      <span class="phase-title">AĞ & PROTOKOLLER</span>
+      <span class="phase-duration">≈ 3–5 AY</span>
+    </div>
+
+    <div class="topics-grid">
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🌐</span> Ağ Temelleri</div>
+        <ul class="topic-items">
+          <li>OSI modeli — 7 katmanın detaylı incelenmesi</li>
+          <li>TCP/IP, UDP farkları ve kullanım alanları</li>
+          <li>IP adresleme: IPv4, IPv6, subnetting, CIDR</li>
+          <li>DNS çözümleme süreci (recursive, iterative)</li>
+          <li>DHCP, ARP, ICMP protokolleri</li>
+          <li>NAT ve port yönlendirme</li>
+          <li>Routing temelleri (static, OSPF, BGP mantığı)</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🔍</span> Trafik Analizi</div>
+        <ul class="topic-items">
+          <li>Wireshark kurulum ve arayüz tanıma</li>
+          <li>Paket yakalama ve filtre yazımı (BPF sözdizimi)</li>
+          <li>HTTP, HTTPS, FTP, SSH trafiği analizi</li>
+          <li>TCP el sıkışması (3-way handshake) gözlemleme</li>
+          <li>Şüpheli trafik pattern tespiti</li>
+          <li>tcpdump komut satırı kullanımı</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🛡</span> Güvenlik Duvarı & VPN</div>
+        <ul class="topic-items">
+          <li>Firewall türleri: stateful, stateless, NGFW</li>
+          <li>iptables kural yazımı (Linux)</li>
+          <li>VPN çalışma mantığı: IPsec, OpenVPN, WireGuard</li>
+          <li>Proxy türleri ve SOCKS5 kullanımı</li>
+          <li>DMZ kavramı ve ağ segmentasyonu</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🔌</span> Uygulama Protokolleri</div>
+        <ul class="topic-items">
+          <li>HTTP/HTTPS: header, method, status kodları</li>
+          <li>SMTP, POP3, IMAP e-posta protokolleri</li>
+          <li>SSH anahtar tabanlı kimlik doğrulama</li>
+          <li>SMB, FTP, Telnet güvenlik açıkları</li>
+          <li>SNMP, LDAP, Kerberos temelleri</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="resources-bar">
+      <div class="resources-label">// Kaynaklar & Platformlar</div>
+      <div class="resource-tags">
+        <span class="tag">Professor Messer (CompTIA Network+)</span>
+        <span class="tag">Computer Networking: A Top-Down Approach</span>
+        <span class="tag platform">TryHackMe — Network Fundamentals</span>
+        <span class="tag platform">Cisco Packet Tracer (simülasyon)</span>
+        <span class="tag cert">CompTIA Network+</span>
+      </div>
+    </div>
+
+    <div class="milestone">
+      <span class="milestone-icon">🏁</span>
+      <div class="milestone-text">
+        <strong>Aşama 2 Kilometre Taşı</strong>
+        Wireshark ile canlı trafik analizi yapabiliyorsunuz, subnetting hesaplayabiliyorsunuz, iptables ile temel kurallar yazabiliyorsunuz. Network+ sınavını hedefliyorsunuz.
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase phase-3">
+    <div class="phase-header">
+      <span class="phase-num">FAZE_03</span>
+      <span class="phase-title">SİSTEM GÜVENLİĞİ & KRİPTOGRAFİ</span>
+      <span class="phase-duration">≈ 5–8 AY</span>
+    </div>
+
+    <div class="topics-grid">
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🔐</span> Kriptografi</div>
+        <ul class="topic-items">
+          <li>Simetrik şifreleme: AES, DES, 3DES</li>
+          <li>Asimetrik şifreleme: RSA, ECC, Diffie-Hellman</li>
+          <li>Hash fonksiyonları: MD5, SHA-1/256/512</li>
+          <li>Dijital imzalar ve sertifikalar (PKI)</li>
+          <li>TLS/SSL el sıkışma süreci</li>
+          <li>OpenSSL ile pratik uygulamalar</li>
+          <li>Şifre kırma kavramları: rainbow table, brute force</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🏛</span> Active Directory</div>
+        <ul class="topic-items">
+          <li>Domain, Forest, Trust yapısı</li>
+          <li>Kerberos kimlik doğrulama akışı</li>
+          <li>LDAP sorguları</li>
+          <li>Group Policy (GPO) yönetimi</li>
+          <li>AD saldırı yüzeyi (Pass-the-Hash, Kerberoasting)</li>
+          <li>Windows lab: AD kurulumu (VirtualBox)</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🦠</span> Zararlı Yazılım Temelleri</div>
+        <ul class="topic-items">
+          <li>Zararlı yazılım türleri: trojan, worm, rootkit, RAT</li>
+          <li>Persistance mekanizmaları (Registry, Startup)</li>
+          <li>Antivirüs atlatma teknikleri (kavramsal)</li>
+          <li>Sandbox analiz ortamı kurulumu</li>
+          <li>VirusTotal, Any.run kullanımı</li>
+          <li>Temel statik analiz: string extraction, PE headers</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🔎</span> Log Analizi & SIEM</div>
+        <ul class="topic-items">
+          <li>Windows Event Log yapısı ve kritik event ID'leri</li>
+          <li>Linux syslog, auth.log, kern.log</li>
+          <li>Splunk temel kullanımı ve SPL sorguları</li>
+          <li>ELK Stack (Elasticsearch, Logstash, Kibana) kurulumu</li>
+          <li>IOC (Indicator of Compromise) tespiti</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="resources-bar">
+      <div class="resources-label">// Kaynaklar & Platformlar</div>
+      <div class="resource-tags">
+        <span class="tag">Practical Cryptography for Developers</span>
+        <span class="tag platform">TryHackMe — SOC Level 1</span>
+        <span class="tag platform">Blue Team Labs Online</span>
+        <span class="tag platform">LetsDefend.io</span>
+        <span class="tag cert">CompTIA Security+</span>
+      </div>
+    </div>
+
+    <div class="milestone">
+      <span class="milestone-icon">🏁</span>
+      <div class="milestone-text">
+        <strong>Aşama 3 Kilometre Taşı</strong>
+        Kendi AD lab'ınızı kurdunuz, temel kriptografi saldırılarını anlıyorsunuz, Splunk'ta basit sorgu yazabiliyorsunuz. CompTIA Security+ sertifikasını hedefliyorsunuz.
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase phase-4">
+    <div class="phase-header">
+      <span class="phase-num">FAZE_04</span>
+      <span class="phase-title">SALDIRI TEKNİKLERİ & PENTEST</span>
+      <span class="phase-duration">≈ 8–13 AY</span>
+    </div>
+
+    <div class="topics-grid">
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🎯</span> Recon & OSINT</div>
+        <ul class="topic-items">
+          <li>Pasif recon: WHOIS, Shodan, Censys, Google Dorks</li>
+          <li>DNS enumeration: dig, dnsx, subfinder</li>
+          <li>E-posta & sosyal mühendislik bilgi toplama</li>
+          <li>theHarvester, Maltego kullanımı</li>
+          <li>Wayback Machine, FOCA, Recon-ng</li>
+          <li>LinkedIn & sosyal medya OSINT</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🔭</span> Tarama & Enumeration</div>
+        <ul class="topic-items">
+          <li>Nmap: port tarama, servis tespiti, OS fingerprinting</li>
+          <li>Nmap NSE script kullanımı</li>
+          <li>Gobuster, ffuf, dirsearch ile dizin tarama</li>
+          <li>Nikto, WhatWeb ile web uygulama tarama</li>
+          <li>SMB enumeration: enum4linux, smbclient</li>
+          <li>SNMP, SMTP, LDAP enumeration</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">💥</span> Zafiyet İstismarı</div>
+        <ul class="topic-items">
+          <li>Metasploit Framework kullanımı</li>
+          <li>Exploit-DB ve CVE araştırma süreci</li>
+          <li>Manuel exploit geliştirme (Python ile)</li>
+          <li>Buffer overflow temelleri (32-bit)</li>
+          <li>Searchsploit kullanımı</li>
+          <li>Zafiyet doğrulama ve PoC geliştirme</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🌊</span> Web Uygulama Güvenliği</div>
+        <ul class="topic-items">
+          <li>OWASP Top 10 (2021) — her madde için lab</li>
+          <li>SQL Injection: manual & sqlmap</li>
+          <li>XSS: reflected, stored, DOM-based</li>
+          <li>CSRF, SSRF, XXE, IDOR, Path Traversal</li>
+          <li>Burp Suite: interceptor, repeater, intruder</li>
+          <li>JWT analizi ve bypass teknikleri</li>
+          <li>API güvenlik testleri</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🚪</span> Post-Exploitation</div>
+        <ul class="topic-items">
+          <li>Privilege escalation: Linux (SUID, sudo, cron)</li>
+          <li>Privilege escalation: Windows (AlwaysInstallElevated, token impersonation)</li>
+          <li>Lateral movement: Pass-the-Hash, Pass-the-Ticket</li>
+          <li>Persistence mekanizmaları</li>
+          <li>Credential harvesting: Mimikatz, LaZagne</li>
+          <li>Pivoting ve port forwarding</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">📡</span> Kablosuz Ağ Saldırıları</div>
+        <ul class="topic-items">
+          <li>WPA2 el sıkışması yakalama ve offline kırma</li>
+          <li>WPS saldırıları (Reaver, Bully)</li>
+          <li>Evil Twin (Sahte AP) kurulumu</li>
+          <li>Aircrack-ng suite kullanımı</li>
+          <li>Bluetooth güvenlik açıkları</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="resources-bar">
+      <div class="resources-label">// Kaynaklar & Platformlar</div>
+      <div class="resource-tags">
+        <span class="tag">The Web Application Hacker's Handbook</span>
+        <span class="tag">Penetration Testing (Georgia Weidman)</span>
+        <span class="tag platform">HackTheBox — Starting Point</span>
+        <span class="tag platform">TryHackMe — Jr Penetration Tester</span>
+        <span class="tag platform">PortSwigger Web Academy (ücretsiz!)</span>
+        <span class="tag platform">VulnHub makineleri</span>
+        <span class="tag cert">eJPT (eLearnSecurity)</span>
+        <span class="tag cert">CEH</span>
+      </div>
+    </div>
+
+    <div class="milestone">
+      <span class="milestone-icon">🏁</span>
+      <div class="milestone-text">
+        <strong>Aşama 4 Kilometre Taşı</strong>
+        HackTheBox'ta düzenli makine çözüyorsunuz, PortSwigger'ın tüm laboratuvarlarını bitirdiniz, eJPT veya CEH sertifikasına sahipsiniz. Artık temel bir pentest raporu yazabiliyorsunuz.
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="phase phase-5">
+    <div class="phase-header">
+      <span class="phase-num">FAZE_05</span>
+      <span class="phase-title">İLERİ SEVİYE & RED TEAM</span>
+      <span class="phase-duration">≈ 13–20 AY</span>
+    </div>
+
+    <div class="topics-grid">
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🧬</span> İstismar Geliştirme</div>
+        <ul class="topic-items">
+          <li>Assembly dili temelleri (x86/x64)</li>
+          <li>Stack & heap overflow — ileri teknikler</li>
+          <li>ROP chain (Return-Oriented Programming)</li>
+          <li>ASLR, DEP/NX, Stack Canary bypass</li>
+          <li>Format string saldırıları</li>
+          <li>GDB, Pwndbg, Peda ile debug</li>
+          <li>pwntools kütüphanesi ile exploit yazımı</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🔴</span> Red Team Operasyonları</div>
+        <ul class="topic-items">
+          <li>C2 (Command & Control) altyapı kurulumu</li>
+          <li>Cobalt Strike / Sliver / Havoc kullanımı</li>
+          <li>Phishing kampanyası tasarımı (GoPhish)</li>
+          <li>MITRE ATT&CK framework ile TTP haritalama</li>
+          <li>Assumed breach senaryoları</li>
+          <li>EDR atlatma teknikleri</li>
+          <li>Living-off-the-Land (LOLBins) teknikleri</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🏰</span> Active Directory Saldırıları</div>
+        <ul class="topic-items">
+          <li>BloodHound ile AD grafik analizi</li>
+          <li>Kerberoasting ve AS-REP Roasting</li>
+          <li>DCSync saldırısı</li>
+          <li>Domain dominance: Golden & Silver Ticket</li>
+          <li>ACL tabanlı saldırılar</li>
+          <li>LAPS atlatma</li>
+          <li>Azure AD ve hibrit ortam saldırıları</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">☁️</span> Bulut Güvenliği</div>
+        <ul class="topic-items">
+          <li>AWS güvenlik temelleri: IAM, S3, EC2</li>
+          <li>AWS misconfigurations: açık S3, SSRF ile metadata</li>
+          <li>Azure AD saldırı yüzeyi</li>
+          <li>Kubernetes güvenlik açıkları</li>
+          <li>CloudTrail log analizi</li>
+          <li>Pacu (AWS exploitation framework)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="resources-bar">
+      <div class="resources-label">// Kaynaklar & Platformlar</div>
+      <div class="resource-tags">
+        <span class="tag">Hacking: The Art of Exploitation</span>
+        <span class="tag">Red Team Development and Operations</span>
+        <span class="tag platform">HackTheBox Pro Labs (RastaLabs, Offshore)</span>
+        <span class="tag platform">pwn.college (binary exploitation)</span>
+        <span class="tag platform">CloudGoat (Terraform tabanlı bulut lab)</span>
+        <span class="tag cert">OSCP (Offensive Security)</span>
+        <span class="tag cert">CRTE (Red Team Expert)</span>
+      </div>
+    </div>
+
+    <div class="milestone">
+      <span class="milestone-icon">🏁</span>
+      <div class="milestone-text">
+        <strong>Aşama 5 Kilometre Taşı</strong>
+        OSCP sertifikasına sahipsiniz, HackTheBox Pro Lab tamamladınız, gerçek bir red team operasyonu için end-to-end senaryo yürütebiliyorsunuz. Bu noktada işe alınabilir düzeyde bir güvenlik uzmanısınız.
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 6 -->
+  <div class="phase phase-6">
+    <div class="phase-header">
+      <span class="phase-num">FAZE_06</span>
+      <span class="phase-title">UZMANLAŞMA & KARİYER</span>
+      <span class="phase-duration">≈ 20+ AY</span>
+    </div>
+
+    <div class="topics-grid">
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🔬</span> Malware Analizi</div>
+        <ul class="topic-items">
+          <li>IDA Pro / Ghidra ile statik analiz</li>
+          <li>x64dbg ile dinamik analiz</li>
+          <li>Packer analizi ve unpacking</li>
+          <li>Zararlı yazılım ailesi tespiti</li>
+          <li>YARA kuralı yazımı</li>
+          <li>Tehdit istihbaratı raporlama</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🚨</span> Olay Müdahalesi (IR)</div>
+        <ul class="topic-items">
+          <li>DFIR metodolojisi (hazırlık, tespit, sınırlama)</li>
+          <li>Adli analiz: disk imajı alma (FTK Imager, dd)</li>
+          <li>Bellek adli incelemesi (Volatility 3)</li>
+          <li>Timeline analizi (Plaso/log2timeline)</li>
+          <li>Threat hunting metodolojisi</li>
+          <li>IR raporu yazımı</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">🐛</span> Bug Bounty</div>
+        <ul class="topic-items">
+          <li>HackerOne ve Bugcrowd platformları</li>
+          <li>Scope belirleme ve recon otomasyonu</li>
+          <li>Etkileyici rapor yazımı</li>
+          <li>Yüksek önemdeki zafiyet türleri (P1/P2)</li>
+          <li>Responsible disclosure süreci</li>
+          <li>Hall of Fame & CVE başvurusu</li>
+        </ul>
+      </div>
+      <div class="topic-card">
+        <div class="topic-name"><span class="topic-icon">📋</span> GRC & Uyumluluk</div>
+        <ul class="topic-items">
+          <li>ISO 27001 / 27002 standartları</li>
+          <li>NIST Cybersecurity Framework</li>
+          <li>PCI-DSS, HIPAA, KVKK/GDPR</li>
+          <li>Risk değerlendirme metodolojileri</li>
+          <li>Güvenlik politikası ve prosedür yazımı</li>
+          <li>Denetim (audit) süreci yönetimi</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="resources-bar">
+      <div class="resources-label">// İleri Sertifikalar</div>
+      <div class="resource-tags">
+        <span class="tag cert">OSEP (Advanced Evasion)</span>
+        <span class="tag cert">OSED (Windows Exploit Dev)</span>
+        <span class="tag cert">GREM (GIAC Malware Analyst)</span>
+        <span class="tag cert">GCFE (Forensic Examiner)</span>
+        <span class="tag cert">CISSP (Yönetici seviye)</span>
+        <span class="tag cert">CISM</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="tips-section">
+    <h2>⚡ İKİ KİŞİLİK ÇALIŞMA STRATEJİSİ</h2>
+    <div class="tips-grid">
+      <div class="tip">
+        <div class="tip-title">🔀 Rol Rotasyonu</div>
+        <p>Her hafta saldırgan ve savunmacı rollerini değiştirin. Biri exploit geliştirirken diğeri o exploitin nasıl tespit edileceğini araştırsın.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-title">📝 CTF Katılımı</div>
+        <p>Aylık en az 1 CTF yarışmasına birlikte katılın. CTFtime.org'u takip edin. İkili çalışmak problem çözme hızını ciddi artırır.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-title">🏠 Home Lab</div>
+        <p>Ortak bir home lab kurun: 1 saldırı makinesi (Kali), 1 Windows Server (AD), 1 kurban VM. Gerçek saldırıları kendi ortamınızda deneyin.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-title">📖 Günlük Okuma</div>
+        <p>Krebs on Security, Bleeping Computer, The Hacker News, SANS Internet Storm Center'ı takip edin. Tehdit istihbaratı farkındalığı kritiktir.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-title">🗒 Write-Up Yazın</div>
+        <p>Çözdüğünüz her makine için Medium veya kendi blogunuzda write-up yazın. Anlatmak, öğrenmenin en iyi yoludur. Portfolio oluşturur.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-title">🤝 Topluluk</div>
+        <p>Türkiye Siber Güvenlik Topluluğu Discord'larına katılın, konferansları takip edin (BSIDES, DEF CON, Black Hat). Network = bilgi.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-title">⏱ Günlük Rutin</div>
+        <p>Gün içi: 1 saat theory, 1-2 saat practice. Hafta sonu: uzun CTF veya HackTheBox seansı. Süreklilik, yoğunluktan önemlidir.</p>
+      </div>
+      <div class="tip">
+        <div class="tip-title">🎓 Sertifika Sırası</div>
+        <p>Önerilen sıra: Security+ → eJPT → CEH → OSCP. Her sertifika bir öncekinin bilgisi üzerine kurulur. Atlamayın.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>// SİBER GÜVENLİK YOL HARİTASI — v2.0 — 2025 <span class="blink">█</span></p>
+    <p style="margin-top:8px;">Etik hacking, etik olmadan sadece hacking'dir.</p>
+  </footer>
+
+</div>
+</body>
+</html>
